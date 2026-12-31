@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12231f">
+<meta name="description" content="Your personal 2027 seven-habit tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My 2027 · 7 Habits</title>
+<style>
+:root{color-scheme:dark;--bg:#101916;--panel:#192722;--panel2:#20332c;--text:#f1f6f1;--muted:#a8b8ae;--accent:#b9ed83;--line:#34483f;--good:#b9ed83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:620px;margin:auto;padding:22px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
+.kicker{font-size:11px;letter-spacing:1.7px;color:var(--muted);font-weight:700}
+h1{font-size:27px;margin:5px 0 0;line-height:1.15}
+.badge{border:1px solid var(--line);border-radius:14px;padding:9px 12px;color:var(--good);font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.label{font-size:13px;color:var(--muted)}
+.big{font-size:29px;font-weight:800}
+.progress{height:9px;border-radius:20px;background:#34483f;overflow:hidden;margin:12px 0 8px}
+.progress span{display:block;height:100%;width:0;background:var(--good);border-radius:20px;transition:width .2s}
+.date-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0}
+button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+button:disabled{opacity:.35}
+#dayname{font-weight:700;text-align:center;flex:1}
+.habit{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.habit:last-child{border-bottom:0}
+input[type=checkbox]{appearance:none;width:24px;height:24px;border:2px solid #71877a;border-radius:8px;flex:none;margin:0;display:grid;place-items:center}
+input[type=checkbox]:checked{background:var(--good);border-color:var(--good)}
+input[type=checkbox]:checked:after{content:"✓";color:#14221b;font-weight:900}
+.habit label{font-size:14px;line-height:1.35;flex:1}
+.state{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat strong{display:block;font-size:25px;margin-top:4px}
+.quote{font-size:20px;font-weight:800;color:var(--good);line-height:1.25}
+.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.monthgrid span{font-size:10px;text-align:center;color:var(--muted);padding:3px 0}
+.monthgrid button{padding:7px 0;border-radius:8px;font-size:12px;min-width:0}
+.monthgrid button.marked{background:#36543e;border-color:#71975c;color:#eaffdc}
+.monthgrid button.selected{outline:2px solid var(--good)}
+.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+a{color:var(--good)}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="kicker">YOUR PERSONAL GROWTH JOURNEY</div><h1>My 2027 · 7 Habits</h1></div><div class="badge">365 DAYS</div></header>
+<section class="card">
+ <div class="row"><div><div class="label">TODAY'S PROGRESS</div><div class="big" id="percent">0%</div></div><div style="text-align:right"><div class="label">COMPLETED</div><strong id="doneCount">0 / 7</strong></div></div>
+ <div class="progress"><span id="progressBar"></span></div><div class="row small"><span id="dateText"></span><span id="encouragement">Start small. Stay consistent.</span></div>
+</section>
+<div class="date-nav"><button id="prev" aria-label="Previous day">←</button><div id="dayname">Friday</div><button id="next" aria-label="Next day">→</button></div>
+<section class="card"><div class="row"><strong>Today's habits</strong><span class="small">Tap to complete</span></div><div id="habits"></div><div class="row" style="margin-top:12px"><button id="reset">Reset this day</button><span class="small" id="saveStatus">Saved on this device</span></div></section>
+<div class="stats">
+ <div class="stat"><div class="label">DAYS WITH ACTIVITY</div><strong id="activeDays">0</strong></div>
+ <div class="stat"><div class="label">HABITS COMPLETED</div><strong id="totalDone">0</strong></div>
+ <div class="stat"><div class="label">CURRENT STREAK</div><strong id="streak">0 🔥</strong></div>
+ <div class="stat"><div class="label">YEARLY CONSISTENCY</div><strong id="yearRate">0%</strong></div>
+</div>
+<section class="card"><div class="row"><strong>Monthly calendar</strong><select id="month"></select></div><div class="monthgrid" id="calendar"></div><p class="small">Green days have at least one completed habit. Tap a date to review or update it.</p></section>
+<section class="card"><div class="label">YOUR 2027 MOTTO</div><p class="quote">“Keep Your Word to Yourself.”</p><div class="small">Progress over perfection. One day at a time.</div></section>
+<footer>2027 · Build discipline, one day at a time.</footer>
+</main>
+<script>
+const HABITS = ["No phone for the first 30 minutes + morning sunlight", "Exercise: 5 sit-ups × 3 sets", "Read or learn for 30 minutes", "Device-free walk without headphones", "30 minutes of silence / meditation", "Plan tomorrow tonight", "Keep the promises I make to myself"];
+const START = Date.UTC(2027,0,1), DAY = 86400000, KEY='my-2027-seven-habits-v1';
+let store={}; try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const todayIndex=()=>Math.max(0,Math.min(364,Math.floor((Date.now()-START)/DAY)));
+let selected=todayIndex();
+const $=id=>document.getElementById(id);
+const iso=i=>new Date(START+i*DAY).toISOString().slice(0,10);
+const dateObj=i=>new Date(START+i*DAY);
+function values(i){return Array.isArray(store[iso(i)])?store[iso(i)]:Array(7).fill(false)}
+function save(){localStorage.setItem(KEY,JSON.stringify(store));$('saveStatus').textContent='Saved on this device';}
+function render(){
+ const v=values(selected),n=v.filter(Boolean).length,d=dateObj(selected);
+ $('percent').textContent=Math.round(n/7*100)+'%';$('doneCount').textContent=n+' / 7';$('progressBar').style.width=(n/7*100)+'%';
+ $('dateText').textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+ $('dayname').textContent=d.toLocaleDateString(undefined,{weekday:'long'});
+ $('encouragement').textContent=n===7?'All seven done. Excellent!':n?'Keep going!':'Start small. Stay consistent.';
+ $('prev').disabled=selected===0;$('next').disabled=selected===364;
+ $('habits').innerHTML=HABITS.map((h,i)=>`<div class="habit"><input type="checkbox" id="h${i}" ${v[i]?'checked':''}><label for="h${i}">${h}</label><span class="state">${v[i]?'DONE':'PENDING'}</span></div>`).join('');
+ HABITS.forEach((h,i)=>$('h'+i).addEventListener('change',e=>{const a=values(selected);a[i]=e.target.checked;store[iso(selected)]=a;save();render()}));
+ let total=0,active=0;for(let i=0;i<365;i++){const a=values(i),c=a.filter(Boolean).length;total+=c;if(c)active++}
+ $('activeDays').textContent=active;$('totalDone').textContent=total;$('yearRate').textContent=(total/(365*7)*100).toFixed(1)+'%';
+ let streak=0;for(let i=Math.min(todayIndex(),364);i>=0;i--){if(values(i).some(Boolean))streak++;else break}
+ $('streak').textContent=streak+' 🔥';
+ renderCalendar();
+}
+function renderCalendar(){
+ const m=+$('month').value,first=new Date(Date.UTC(2027,m,1)),offset=first.getUTCDay(),count=new Date(Date.UTC(2027,m+1,0)).getUTCDate();
+ const names=['S','M','T','W','T','F','S'];let out=names.map(x=>`<span>${x}</span>`).join('');
+ for(let j=0;j<offset;j++)out+='<span></span>';
+ for(let day=1;day<=count;day++){const i=Math.floor((Date.UTC(2027,m,day)-START)/DAY),marked=values(i).some(Boolean);out+=`<button type="button" data-day="${i}" class="${marked?'marked':''} ${i===selected?'selected':''}">${day}</button>`}
+ $('calendar').innerHTML=out;
+ $('calendar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selected=+b.dataset.day;render()}));
+}
+const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+$('month').innerHTML=monthNames.map((m,i)=>`<option value="${i}">${m} 2027</option>`).join('');
+$('month').value=dateObj(selected).getUTCMonth();
+$('month').addEventListener('change',renderCalendar);
+$('prev').onclick=()=>{selected=Math.max(0,selected-1);$('month').value=dateObj(selected).getUTCMonth();render()};
+$('next').onclick=()=>{selected=Math.min(364,selected+1);$('month').value=dateObj(selected).getUTCMonth();render()};
+$('reset').onclick=()=>{if(confirm('Reset all seven habits for this day?')){delete store[iso(selected)];save();render()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
